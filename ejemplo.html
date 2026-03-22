@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>SWGP - Dashboard Profesional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#4f46e5", // Indigo-600 del Login
+                        "secondary": "#6366f1",
+                        "surface": "#ffffff",
+                        "background": "#f8fafc",
+                    },
+                    fontFamily: { "sans": ["Plus Jakarta Sans", "sans-serif"] },
+                    boxShadow: { "premium": "0 10px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.04)" }
+                }
+            }
+        }
+    </script>
+    <style>
+        .sidebar-item-active {
+            @apply bg-indigo-50 text-indigo-600 border-r-4 border-indigo-600;
+        }
+
+        .card-hover {
+            @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-slate-900 font-sans">
+
+    <header
+        class="lg:hidden flex items-center justify-between bg-white px-4 py-3 border-b border-slate-200 sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <div class="bg-indigo-600 p-1.5 rounded-lg text-white">
+                <span class="material-symbols-outlined text-xl">grid_view</span>
+            </div>
+            <span class="font-bold text-xl tracking-tight">SWGP</span>
+        </div>
+        <button class="p-2 text-slate-500"><span class="material-symbols-outlined">menu</span></button>
+    </header>
+
+    <div class="flex">
+        <aside class="hidden lg:flex flex-col w-64 bg-white h-screen border-r border-slate-200 sticky top-0">
+            <div class="p-6 flex items-center gap-3">
+                <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-indigo-200 shadow-lg">
+                    <span class="material-symbols-outlined">lock</span>
+                </div>
+                <span class="font-bold text-2xl text-slate-800">SWGP</span>
+            </div>
+
+            <nav class="flex-1 mt-4 space-y-1">
+                <a href="#" class="flex items-center px-6 py-3 text-sm font-semibold sidebar-item-active">
+                    <span class="material-symbols-outlined mr-3">dashboard</span> Panel de Control
+                </a>
+                <a href="#"
+                    class="flex items-center px-6 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                    <span class="material-symbols-outlined mr-3">female</span> Madres (Cerdas)
+                </a>
+                <a href="#"
+                    class="flex items-center px-6 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                    <span class="material-symbols-outlined mr-3">male</span> Padrillos
+                </a>
+                <a href="#"
+                    class="flex items-center px-6 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                    <span class="material-symbols-outlined mr-3">child_care</span> Cochinitos
+                </a>
+                <a href="#"
+                    class="flex items-center px-6 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                    <span class="material-symbols-outlined mr-3">restaurant</span> Alimentación
+                </a>
+                <a href="#"
+                    class="flex items-center px-6 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                    <span class="material-symbols-outlined mr-3">vaccines</span> Registro Sanitario
+                </a>
+                <a href="#"
+                    class="flex items-center px-6 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all">
+                    <span class="material-symbols-outlined mr-3">analytics</span> Reportes Pro
+                </a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-100">
+                <div class="flex items-center gap-3 p-2 bg-slate-50 rounded-xl">
+                    <div
+                        class="size-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold">
+                        P</div>
+                    <div class="flex-1 overflow-hidden">
+                        <p class="text-xs font-bold truncate">Piero Alexandro</p>
+                        <p class="text-[10px] text-slate-500">Ing. de Sistemas</p>
+                    </div>
+                    <button class="text-slate-400 hover:text-red-500 transition-colors">
+                        <span class="material-symbols-outlined text-lg">logout</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 p-4 lg:p-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Panel de Gestión Porcina</h1>
+                        <p class="text-slate-500">Bienvenido al control central de producción y salud [cite: 7]</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button
+                            class="flex items-center px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-all">
+                            <span class="material-symbols-outlined text-lg mr-2">calendar_today</span> Hoy: 17 Mar, 2026
+                        </button>
+                        <button
+                            class="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition-all">
+                            <span class="material-symbols-outlined text-lg mr-2">add</span> Nuevo Registro
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-premium card-hover">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-pink-50 p-3 rounded-2xl text-pink-600">
+                                <span class="material-symbols-outlined">female</span>
+                            </div>
+                            <span class="text-xs font-bold text-green-500 bg-green-50 px-2 py-1 rounded-lg">+12%</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-500">Madres Activas [cite: 70]</p>
+                        <h3 class="text-2xl font-bold text-slate-900">148</h3>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-premium card-hover">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-amber-50 p-3 rounded-2xl text-amber-600">
+                                <span class="material-symbols-outlined">child_care</span>
+                            </div>
+                            <span
+                                class="text-xs font-bold text-slate-400 bg-slate-50 px-2 py-1 rounded-lg">Estable</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-500">Cochinitos (Engorde) [cite: 113]</p>
+                        <h3 class="text-2xl font-bold text-slate-900">842</h3>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-premium card-hover">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-red-50 p-3 rounded-2xl text-red-600">
+                                <span class="material-symbols-outlined">medical_services</span>
+                            </div>
+                            <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg">3 Alertas</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-500">Sanidad Pendiente </p>
+                        <h3 class="text-2xl font-bold text-slate-900">12 Vacunas</h3>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-premium card-hover">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="bg-indigo-50 p-3 rounded-2xl text-indigo-600">
+                                <span class="material-symbols-outlined">inventory_2</span>
+                            </div>
+                            <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg">65%
+                                Stock</span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-500">Alimento Disponible [cite: 138]</p>
+                        <h3 class="text-2xl font-bold text-slate-900">1.2 Ton</h3>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-2 space-y-8">
+                        <div class="bg-white rounded-3xl border border-slate-100 shadow-premium p-6">
+                            <div class="flex items-center justify-between mb-6">
+                                <h2 class="text-xl font-bold text-slate-900">Próximos Partos (Gestación) [cite: 176]
+                                </h2>
+                                <button class="text-sm font-bold text-indigo-600 hover:underline">Ver todo</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left">
+                                    <thead>
+                                        <tr
+                                            class="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-50">
+                                            <th class="pb-3 font-bold">Cerda (Arete)</th>
+                                            <th class="pb-3 font-bold">F. Probable</th>
+                                            <th class="pb-3 font-bold">Padrillo</th>
+                                            <th class="pb-3 font-bold">Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-50">
+                                        <tr>
+                                            <td class="py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <div
+                                                        class="size-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center font-bold text-xs">
+                                                        #204</div>
+                                                    <span class="text-sm font-semibold text-slate-700">Marta
+                                                        Especial</span>
+                                                </div>
+                                            </td>
+                                            <td class="py-4 text-sm text-slate-600 font-medium">18 May, 2026</td>
+                                            <td class="py-4 text-sm text-slate-500">#P-09 Zeus</td>
+                                            <td class="py-4"><span
+                                                    class="px-2 py-1 bg-amber-50 text-amber-600 text-[10px] font-bold rounded-lg uppercase">Crítico</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <div
+                                                        class="size-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center font-bold text-xs">
+                                                        #156</div>
+                                                    <span class="text-sm font-semibold text-slate-700">Cerda
+                                                        Blanca</span>
+                                                </div>
+                                            </td>
+                                            <td class="py-4 text-sm text-slate-600 font-medium">22 May, 2026</td>
+                                            <td class="py-4 text-sm text-slate-500">#P-04 Apollo</td>
+                                            <td class="py-4"><span
+                                                    class="px-2 py-1 bg-blue-50 text-blue-600 text-[10px] font-bold rounded-lg uppercase">Normal</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl border border-slate-100 shadow-premium p-6">
+                            <h2 class="text-xl font-bold text-slate-900 mb-6">Curva de Crecimiento (Lote A) [cite: 186]
+                            </h2>
+                            <div class="h-48 w-full bg-slate-50 rounded-2xl flex items-end justify-between p-4 gap-2">
+                                <div class="w-full bg-indigo-200 rounded-t-lg" style="height: 40%"></div>
+                                <div class="w-full bg-indigo-300 rounded-t-lg" style="height: 55%"></div>
+                                <div class="w-full bg-indigo-400 rounded-t-lg" style="height: 70%"></div>
+                                <div class="w-full bg-indigo-600 rounded-t-lg" style="height: 85%"></div>
+                                <div class="w-full bg-indigo-500 rounded-t-lg" style="height: 75%"></div>
+                                <div class="w-full bg-indigo-700 rounded-t-lg" style="height: 95%"></div>
+                            </div>
+                            <p class="mt-4 text-[10px] text-center text-slate-400 font-bold uppercase tracking-widest">
+                                Seguimiento Semanal de Peso (Kg)</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-8">
+                        <div
+                            class="bg-indigo-900 rounded-3xl p-6 text-white shadow-xl shadow-indigo-100 relative overflow-hidden">
+                            <div class="relative z-10">
+                                <h3 class="text-lg font-bold mb-2">Estado del Silo</h3>
+                                <p class="text-indigo-200 text-xs mb-6">Alimento de Crecimiento [cite: 138]</p>
+                                <div class="flex items-end justify-between mb-2">
+                                    <span class="text-3xl font-bold">65%</span>
+                                    <span class="text-xs font-medium text-indigo-300">450kg restantes</span>
+                                </div>
+                                <div class="w-full h-2 bg-white/10 rounded-full">
+                                    <div class="h-2 bg-white rounded-full" style="width: 65%"></div>
+                                </div>
+                            </div>
+                            <div class="absolute -right-4 -bottom-4 opacity-10">
+                                <span class="material-symbols-outlined text-9xl">inventory</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl border border-slate-100 shadow-premium p-6">
+                            <h2 class="text-lg font-bold text-slate-900 mb-4">Agenda Sanitaria [cite: 154]</h2>
+                            <div class="space-y-4">
+                                <div
+                                    class="flex gap-4 p-3 rounded-2xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
+                                    <div
+                                        class="bg-blue-100 text-blue-600 size-10 rounded-xl shrink-0 flex items-center justify-center font-bold text-xs">
+                                        19<br>Mar</div>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-800 leading-none">Vacunación Parvovirus
+                                        </p>
+                                        <p class="text-[10px] text-slate-500 mt-1">Lote C-12 (32 cochinitos)</p>
+                                    </div>
+                                </div>
+                                <div
+                                    class="flex gap-4 p-3 rounded-2xl hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100">
+                                    <div
+                                        class="bg-purple-100 text-purple-600 size-10 rounded-xl shrink-0 flex items-center justify-center font-bold text-xs">
+                                        21<br>Mar</div>
+                                    <div>
+                                        <p class="text-sm font-bold text-slate-800 leading-none">Control de Vitaminas
+                                        </p>
+                                        <p class="text-[10px] text-slate-500 mt-1">Madres en descanso [cite: 70]</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button
+                                class="w-full mt-6 py-3 border-2 border-dashed border-slate-200 rounded-2xl text-xs font-bold text-slate-400 hover:text-indigo-600 hover:border-indigo-600 transition-all">
+                                + Añadir Evento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="fixed inset-0 z-[-1] pointer-events-none overflow-hidden opacity-30">
+        <div class="absolute top-[-10%] right-[-5%] size-[500px] rounded-full bg-indigo-50 blur-[120px]"></div>
+        <div class="absolute bottom-[-5%] left-[-5%] size-[400px] rounded-full bg-slate-100 blur-[100px]"></div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,1485 @@
+# 🏗️ ARQUITECTURA COMPLETA - Sistema Web de Gestión Porcina
+
+## 📚 ÍNDICE
+
+1. [Conceptos Básicos](#1-conceptos-básicos)
+2. [Arquitectura de Alto Nivel](#2-arquitectura-de-alto-nivel)
+3. [Patrones de Diseño](#3-patrones-de-diseño)
+4. [API REST Design](#4-api-rest-design)
+5. [Estructura de Carpetas](#5-estructura-de-carpetas)
+6. [Flujo Completo de una Petición](#6-flujo-completo-de-una-petición)
+7. [Ejemplos Prácticos](#7-ejemplos-prácticos)
+
+---
+
+## 1. CONCEPTOS BÁSICOS
+
+### 1.1 ¿Qué es una Arquitectura Cliente-Servidor? 
+
+```
+┌─────────────────┐                    ┌─────────────────┐
+│                 │                    │                 │
+│    CLIENTE      │  ───── HTTP ────►  │    SERVIDOR     │
+│   (Frontend)    │                    │    (Backend)    │
+│   React + Vite  │  ◄──── JSON ─────  │  Django + DRF   │
+│                 │                    │                 │
+└─────────────────┘                    └─────────────────┘
+    Navegador Web                       Servidor + Base de Datos
+```
+
+**Roles:**
+
+- **Cliente (Frontend):**
+  - Se ejecuta en el navegador del usuario
+  - Muestra la interfaz visual (botones, tablas, formularios)
+  - Envía peticiones al servidor
+  - Recibe datos y los presenta bonito
+  - Tecnologías: React, HTML, CSS, JavaScript
+
+- **Servidor (Backend):**
+  - Se ejecuta en un servidor remoto (DigitalOcean, AWS, etc.)
+  - Procesa la lógica de negocio
+  - Valida datos
+  - Guarda/consulta en la base de datos
+  - Tecnologías: Django, Python, PostgreSQL
+
+---
+
+### 1.2 ¿Qué es una API REST?
+
+**API** = Application Programming Interface (Interfaz de Programación de Aplicaciones)
+**REST** = Representational State Transfer (Transferencia de Estado Representacional)
+
+**En palabras simples:**
+Una API REST es un conjunto de "URLs" (endpoints) a las que el frontend puede llamar para hacer cosas. 
+
+**Ejemplo real:**
+
+```javascript
+// Frontend hace una petición HTTP
+GET https://api.swgp.com/api/v1/cerdas/
+
+// Servidor responde con JSON
+{
+  "resultados": [
+    {
+      "id": 1,
+      "arete": "C001",
+      "nombre": "Margarita",
+      "raza": "Yorkshire",
+      "estado": "activa"
+    }
+  ]
+}
+```
+
+**Verbos HTTP (acciones):**
+
+| Verbo HTTP | Acción           | Ejemplo                           |
+|------------|------------------|-----------------------------------|
+| GET        | Obtener/Consultar| `GET /api/v1/cerdas/` (lista)     |
+| POST       | Crear            | `POST /api/v1/cerdas/` (nueva)    |
+| PUT/PATCH  | Actualizar       | `PATCH /api/v1/cerdas/5/`         |
+| DELETE     | Eliminar         | `DELETE /api/v1/cerdas/5/`        |
+
+---
+
+### 1.3 ¿Qué es JSON?
+
+**JSON** = JavaScript Object Notation
+
+Es el formato en que el frontend y backend se comunican.
+
+```json
+{
+  "id": 1,
+  "arete": "C001",
+  "nombre": "Margarita",
+  "fecha_nacimiento": "2022-05-15",
+  "peso_actual": 180.5,
+  "numero_partos": 3,
+  "estado": "activa"
+}
+```
+
+**Tipos de datos:**
+- Texto:  `"Margarita"` (entre comillas)
+- Números: `180.5` (sin comillas)
+- Booleanos: `true`, `false`
+- Arrays: `["Yorkshire", "Landrace"]`
+- Objetos: `{ "id": 1, "nombre": "Margarita" }`
+- Null: `null`
+
+---
+
+## 2. ARQUITECTURA DE ALTO NIVEL
+
+### 2.1 Vista General del Sistema
+
+```
+┌────────��─────────────────────────────────────────────────────────┐
+│                         USUARIO FINAL                            │
+│                    (Navegador Web Chrome/Firefox)                │
+└────────────────────────────┬─────────────────────────────────────┘
+                             │
+                             │ HTTP/HTTPS
+                             ↓
+┌──────────────────────────────────────────────────────────────────┐
+│                    FRONTEND (Cliente Web)                        │
+│  ┌────────────────────────────────────────────────────────────┐  │
+│  │                   React Application                        │  │
+│  │  • Vite (Build tool)                                       │  │
+│  │  • React Router (Navegación)                               │  │
+│  │  • Axios (HTTP Client)                                     │  │
+│  │  • Zustand/React Query (Estado)                            │  │
+│  │  • Material-UI (Componentes visuales)                      │  │
+│  └────────────────────────────────────────────────────────────┘  │
+└────────────────────────────┬─────────────────────────────────────┘
+                             │
+                             │ HTTP Requests (JSON)
+                             │ GET, POST, PUT, DELETE
+                             ↓
+┌──────────────────────────────────────────────────────────────────┐
+│                   BACKEND (Servidor API)                         │
+│  ┌────────────────────────────────────────────────────────────┐  │
+│  │               Django REST Framework (DRF)                  │  │
+│  │                                                            │  │
+│  │  ┌─────────────────────────────────────────────────────┐  │  │
+│  │  │  CAPA DE PRESENTACIÓN (API Layer)                   │  │  │
+│  │  │  • Views/ViewSets                                    │  │  │
+│  │  │  • Serializers                                       │  │  │
+│  │  │  • URL Routing                                       │  │  │
+│  │  │  • Authentication/Permissions                        │  │  │
+│  │  └─────────────────────────────────────────────────────┘  │  │
+│  │                         ↓                                  │  │
+│  │  ┌─────────────────────────────────────────────────────┐  │  │
+│  │  │  CAPA DE LÓGICA DE NEGOCIO (Service Layer)          │  │  │
+│  │  │  • Services (Lógica compleja)                        │  │  │
+│  │  │  • Business Rules                                    │  │  │
+│  │  │  • Validaciones avanzadas                            │  │  │
+│  │  │  • Cálculos                                          │  │  │
+│  │  └─────────────────────────────────────────────────────┘  │  │
+│  │                         ↓                                  │  │
+│  │  ┌─────────────────────────────────────────────────────┐  │  │
+│  │  │  CAPA DE ACCESO A DATOS (Repository Pattern)        │  │  │
+│  │  │  • Repositories                                      │  │  │
+│  │  │  • QuerySets optimizados                             │  │  │
+│  │  │  • Abstracción de BD                                 │  │  │
+│  │  └─────────────────────────────────────────────────────┘  │  │
+│  │                         ↓                                  │  │
+│  │  ┌─────────────────────────────────────────────────────┐  │  │
+│  │  │  CAPA DE MODELOS (Data Layer)                       │  │  │
+│  │  │  • Models (Django ORM)                               │  │  │
+│  │  │  • Managers personalizados                           │  │  │
+│  │  │  • Métodos de instancia                              │  │  │
+│  │  └─────────────────────────────────────────────────────┘  │  │
+│  └────────────────────────────────────────────────────────────┘  │
+└────────────────────────────┬─────────────────────────────────────┘
+                             │
+                             │ SQL Queries
+                             ↓
+┌──────────────────────────────────────────────────────────────────┐
+│                    BASE DE DATOS (PostgreSQL)                    │
+│  • Tablas relacionales                                           │
+│  • Índices optimizados                                           │
+│  • Triggers y constraints                                        │
+│  • Vistas materializadas                                         │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+### 2.2 Flujo de Comunicación (Ejemplo Real)
+
+**Usuario quiere ver la lista de cerdas:**
+
+```
+PASO 1: Usuario hace clic en "Ver Cerdas" en el navegador
+        ↓
+PASO 2: React ejecuta: 
+        axios.get('https://api.swgp.com/api/v1/cerdas/')
+        ↓
+PASO 3: La petición HTTP viaja por internet hasta el servidor
+        ↓
+PASO 4: Django recibe la petición en: 
+        URL: /api/v1/cerdas/
+        Verbo: GET
+        ↓
+PASO 5: Django Router enruta a: 
+        CerdaViewSet. list()
+        ↓
+PASO 6: ViewSet llama al Service: 
+        CerdaService.obtener_todas()
+        ↓
+PASO 7: Service llama al Repository:
+        CerdaRepository.obtener_activas()
+        ↓
+PASO 8: Repository consulta la BD:
+        SELECT * FROM cerda WHERE activo = TRUE
+        ↓
+PASO 9: PostgreSQL devuelve filas de datos
+        ↓
+PASO 10: Repository convierte a objetos Python (Models)
+        ↓
+PASO 11: Service aplica lógica de negocio (ej:  calcular edad)
+        ↓
+PASO 12: ViewSet serializa a JSON con CerdaSerializer
+        ↓
+PASO 13: Django envía respuesta HTTP con JSON
+        ↓
+PASO 14: React recibe el JSON y lo muestra en pantalla
+```
+
+---
+
+## 3. PATRONES DE DISEÑO
+
+### 3.1 Patrón MVC/MVT (Django)
+
+**MVC** = Model-View-Controller
+**MVT** = Model-View-Template (Django lo llama así)
+
+```
+┌────────────────────────────────────────────────────────────┐
+│                     PATRÓN MVT (Django)                    │
+└────────────────────────────────────────────────────────────┘
+
+┌──────────┐      ┌──────────┐      ┌──────────┐
+│  MODEL   │ ◄──► │   VIEW   │ ◄──► │ TEMPLATE │
+│          │      │          │      │  (API)   │
+│  (BD)    │      │ (Lógica) │      │  (JSON)  │
+└──────────┘      └──────────┘      └──────────┘
+```
+
+**Componentes:**
+
+#### **MODEL (Modelo)**
+Representa la estructura de datos y se comunica con la base de datos.
+
+```python
+# apps/cerdas/models.py
+from django.db import models
+
+class Cerda(models.Model):
+    arete = models. CharField(max_length=50, unique=True)
+    nombre = models.CharField(max_length=100, blank=True)
+    fecha_nacimiento = models.DateField()
+    raza = models.CharField(max_length=100)
+    peso_actual = models.DecimalField(max_digits=6, decimal_places=2)
+    estado = models.CharField(max_length=20)
+    numero_partos = models.IntegerField(default=0)
+    activo = models.BooleanField(default=True)
+    
+    class Meta:
+        db_table = 'cerda'
+        verbose_name = 'Cerda'
+        verbose_name_plural = 'Cerdas'
+    
+    def __str__(self):
+        return f"{self.arete} - {self.nombre or 'Sin nombre'}"
+    
+    @property
+    def edad_dias(self):
+        """Calcula edad en días"""
+        from datetime import date
+        return (date.today() - self.fecha_nacimiento).days
+    
+    def puede_reproducir(self):
+        """Lógica de negocio simple"""
+        return self.estado == 'activa' and self. edad_dias >= 210
+```
+
+**¿Qué hace?**
+- Define la estructura de la tabla en la BD
+- Tiene métodos para calcular cosas
+- Se comunica con PostgreSQL usando Django ORM
+
+---
+
+#### **VIEW (Vista = Controlador en Django)**
+Procesa peticiones HTTP y devuelve respuestas. 
+
+```python
+# apps/cerdas/views.py
+from rest_framework import viewsets, status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from . models import Cerda
+from . serializers import CerdaSerializer
+from .services import CerdaService
+
+class CerdaViewSet(viewsets.ModelViewSet):
+    """
+    ViewSet para gestión de cerdas. 
+    
+    Endpoints automáticos:
+    - GET    /api/v1/cerdas/          → list()
+    - POST   /api/v1/cerdas/          → create()
+    - GET    /api/v1/cerdas/{id}/     → retrieve()
+    - PUT    /api/v1/cerdas/{id}/     → update()
+    - PATCH  /api/v1/cerdas/{id}/     → partial_update()
+    - DELETE /api/v1/cerdas/{id}/     → destroy()
+    """
+    queryset = Cerda.objects. all()
+    serializer_class = CerdaSerializer
+    
+    def list(self, request):
+        """Listar todas las cerdas activas"""
+        # Delegar lógica compleja al Service
+        cerdas = CerdaService. obtener_cerdas_activas()
+        serializer = self.get_serializer(cerdas, many=True)
+        return Response(serializer.data)
+    
+    @action(detail=True, methods=['post'])
+    def registrar_parto(self, request, pk=None):
+        """
+        Endpoint personalizado: 
+        POST /api/v1/cerdas/{id}/registrar_parto/
+        """
+        cerda = self.get_object()
+        
+        # Llamar al Service para lógica compleja
+        resultado = CerdaService.registrar_parto(
+            cerda=cerda,
+            lechones_vivos=request.data.get('lechones_vivos'),
+            padrillo_id=request.data.get('padrillo_id')
+        )
+        
+        return Response(resultado, status=status.HTTP_201_CREATED)
+```
+
+**¿Qué hace?**
+- Recibe peticiones HTTP del frontend
+- Valida permisos de usuario
+- Llama al Service para lógica compleja
+- Serializa datos a JSON
+- Devuelve respuesta HTTP
+
+---
+
+#### **TEMPLATE (API/Serializer en nuestro caso)**
+Convierte datos de Python a JSON y viceversa.
+
+```python
+# apps/cerdas/serializers.py
+from rest_framework import serializers
+from .models import Cerda
+from apps.duenos.models import Dueno
+
+class CerdaSerializer(serializers.ModelSerializer):
+    # Campos calculados (no están en la BD)
+    edad_dias = serializers.IntegerField(read_only=True)
+    edad_meses = serializers.SerializerMethodField()
+    puede_reproducir = serializers.BooleanField(read_only=True)
+    
+    # Relaciones
+    duenos = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = Cerda
+        fields = [
+            'id',
+            'arete',
+            'nombre',
+            'fecha_nacimiento',
+            'raza',
+            'peso_actual',
+            'estado',
+            'numero_partos',
+            'edad_dias',
+            'edad_meses',
+            'puede_reproducir',
+            'duenos',
+            'activo'
+        ]
+        read_only_fields = ['numero_partos']
+    
+    def get_edad_meses(self, obj):
+        """Campo calculado personalizado"""
+        return obj.edad_dias // 30
+    
+    def get_duenos(self, obj):
+        """Incluir información de dueños"""
+        from apps.propiedad.models import PropiedadAnimal
+        
+        propiedades = PropiedadAnimal.objects.filter(
+            tipo_animal='cerda',
+            animal_id=obj.id,
+            activo=True
+        ).select_related('dueno')
+        
+        return [
+            {
+                'id': p.dueno.id,
+                'nombre': p.dueno. nombre_completo,
+                'porcentaje':  float(p.porcentaje_propiedad)
+            }
+            for p in propiedades
+        ]
+    
+    def validate_peso_actual(self, value):
+        """Validación personalizada"""
+        if value <= 0:
+            raise serializers.ValidationError("El peso debe ser mayor a 0")
+        if value > 500:
+            raise serializers.ValidationError("El peso parece irreal")
+        return value
+```
+
+**¿Qué hace?**
+- Convierte Model → JSON (serialización)
+- Convierte JSON → Model (deserialización)
+- Valida datos antes de guardar
+- Permite incluir campos calculados
+- Maneja relaciones entre tablas
+
+---
+
+### 3.2 Patrón Service Layer (Capa de Servicios)
+
+**¿Por qué usar Services?**
+
+❌ **SIN Services (todo en la View):**
+```python
+# Vista sobrecargada, difícil de testear
+def registrar_parto(self, request, pk=None):
+    cerda = Cerda.objects.get(pk=pk)
+    
+    # Validaciones
+    if cerda.estado != 'gestante':
+        return Response({"error": "No está gestante"})
+    
+    # Crear parición
+    paricion = Paricion.objects.create(
+        cerda=cerda,
+        lechones_vivos=request. data['lechones_vivos']
+    )
+    
+    # Actualizar cerda
+    cerda.numero_partos += 1
+    cerda.estado = 'lactante'
+    cerda.save()
+    
+    # Crear cochinitos
+    for i in range(paricion.lechones_vivos):
+        Cochinito. objects.create(
+            paricion=paricion,
+            cerda=cerda
+        )
+    
+    # Crear evento de destete
+    EventoCalendario.objects.create(...)
+    
+    # Enviar notificación
+    enviar_email(...)
+    
+    return Response({"success": True})
+```
+
+✅ **CON Services (limpio y organizado):**
+```python
+# Vista limpia
+def registrar_parto(self, request, pk=None):
+    cerda = self.get_object()
+    resultado = CerdaService.registrar_parto(
+        cerda=cerda,
+        lechones_vivos=request.data.get('lechones_vivos'),
+        padrillo_id=request.data.get('padrillo_id')
+    )
+    return Response(resultado, status=status.HTTP_201_CREATED)
+```
+
+**Service completo:**
+
+```python
+# apps/cerdas/services.py
+from django.db import transaction
+from django.utils import timezone
+from .models import Cerda
+from apps.pariciones.models import Paricion
+from apps.cochinitos.models import Cochinito
+from apps.calendario.models import EventoCalendario
+from apps.notificaciones.services import NotificacionService
+
+class CerdaService:
+    """
+    Servicio que encapsula toda la lógica de negocio de cerdas.
+    """
+    
+    @staticmethod
+    def obtener_cerdas_activas():
+        """
+        Obtiene todas las cerdas activas con información relacionada.
+        """
+        return Cerda.objects.filter(
+            activo=True
+        ).select_related(
+            'creado_por'
+        ).prefetch_related(
+            'propiedades_animal'
+        ).order_by('-fecha_creacion')
+    
+    @staticmethod
+    def obtener_cerdas_aptas_reproduccion():
+        """
+        Lógica de negocio:  cerdas que pueden reproducirse. 
+        """
+        from datetime import date, timedelta
+        
+        return Cerda.objects.filter(
+            activo=True,
+            estado='activa',
+            fecha_nacimiento__lte=date.today() - timedelta(days=210)
+        )
+    
+    @staticmethod
+    @transaction.atomic  # Todo o nada (transacción)
+    def registrar_parto(cerda, lechones_vivos, lechones_muertos=0, 
+                        padrillo_id=None, peso_promedio=None):
+        """
+        Registra un parto completo con todas sus implicaciones.
+        
+        Pasos:
+        1. Validar que la cerda pueda parir
+        2. Crear registro de parición
+        3. Actualizar estado de la cerda
+        4. Crear cochinitos individuales
+        5. Programar evento de destete
+        6. Enviar notificación a dueños
+        
+        Returns:
+            dict:  Resultado de la operación
+        """
+        # 1. Validaciones de negocio
+        if cerda.estado not in ['gestante', 'activa']:
+            raise ValueError(f"La cerda no puede parir en estado '{cerda.estado}'")
+        
+        if lechones_vivos < 0:
+            raise ValueError("El número de lechones vivos no puede ser negativo")
+        
+        # 2. Calcular número de parto
+        numero_parto = cerda.numero_partos + 1
+        
+        # 3. Crear parición
+        from datetime import date
+        paricion = Paricion.objects.create(
+            cerda=cerda,
+            padrillo_id=padrillo_id,
+            numero_parto=numero_parto,
+            fecha_parto=date.today(),
+            lechones_vivos=lechones_vivos,
+            lechones_muertos=lechones_muertos,
+            peso_promedio_nacimiento=peso_promedio
+        )
+        
+        # 4. Actualizar cerda
+        cerda.numero_partos = numero_parto
+        cerda.fecha_ultimo_parto = date.today()
+        cerda.estado = 'lactante'
+        cerda.save()
+        
+        # 5. Crear cochinitos (ya lo hace el trigger de BD, 
+        #    pero lo podríamos hacer aquí también)
+        cochinitos_creados = []
+        for i in range(lechones_vivos):
+            cochinito = Cochinito.objects. create(
+                paricion=paricion,
+                cerda=cerda,
+                padrillo_id=padrillo_id,
+                fecha_nacimiento=date.today(),
+                peso_nacimiento=peso_promedio,
+                estado='lactando'
+            )
+            cochinitos_creados.append(cochinito)
+        
+        # 6. Programar destete (21 días después)
+        from datetime import timedelta
+        fecha_destete = date.today() + timedelta(days=21)
+        EventoCalendario.objects.create(
+            titulo=f"Destete de camada {cerda.arete}",
+            tipo_evento='destete',
+            fecha_evento=fecha_destete,
+            tipo_animal='cerda',
+            animal_id=cerda.id,
+            prioridad='alta',
+            descripcion=f"Destete de {lechones_vivos} lechones"
+        )
+        
+        # 7. Notificar a los dueños
+        NotificacionService.notificar_parto(
+            cerda=cerda,
+            lechones_vivos=lechones_vivos,
+            lechones_muertos=lechones_muertos
+        )
+        
+        # 8. Retornar resultado
+        return {
+            'mensaje': 'Parto registrado exitosamente',
+            'paricion_id': paricion.id,
+            'cerda_id': cerda.id,
+            'numero_parto': numero_parto,
+            'lechones_creados': len(cochinitos_creados),
+            'fecha_destete_programada': fecha_destete. isoformat()
+        }
+    
+    @staticmethod
+    def calcular_estadisticas_reproductivas(cerda):
+        """
+        Calcula estadísticas reproductivas de una cerda.
+        """
+        from django.db.models import Avg, Sum, Count
+        from apps.pariciones.models import Paricion
+        
+        pariciones = Paricion.objects.filter(cerda=cerda)
+        
+        estadisticas = pariciones.aggregate(
+            total_partos=Count('id'),
+            total_lechones=Sum('lechones_vivos'),
+            promedio_lechones=Avg('lechones_vivos'),
+            total_muertos=Sum('lechones_muertos')
+        )
+        
+        # Calcular tasa de supervivencia
+        if estadisticas['total_lechones']: 
+            total_nacidos = (estadisticas['total_lechones'] + 
+                           estadisticas['total_muertos'])
+            tasa_supervivencia = (
+                estadisticas['total_lechones'] / total_nacidos * 100
+            )
+        else:
+            tasa_supervivencia = 0
+        
+        return {
+            **estadisticas,
+            'tasa_supervivencia': round(tasa_supervivencia, 2),
+            'productividad': 'alta' if estadisticas['promedio_lechones'] > 10 else 'media'
+        }
+```
+
+**Ventajas del Service Layer:**
+
+✅ **Reutilización:**
+```python
+# Desde la API
+CerdaService.registrar_parto(cerda, 10, 2)
+
+# Desde un comando de consola
+from apps.cerdas.services import CerdaService
+CerdaService.registrar_parto(cerda, 10, 2)
+
+# Desde un test
+def test_registrar_parto():
+    resultado = CerdaService.registrar_parto(cerda, 10, 2)
+    assert resultado['lechones_creados'] == 10
+```
+
+✅ **Testeable:**
+```python
+# Test unitario del service (sin HTTP, sin BD real)
+def test_validacion_parto():
+    cerda = Mock(estado='vendida')
+    with pytest.raises(ValueError):
+        CerdaService.registrar_parto(cerda, 10)
+```
+
+✅ **Mantenible:**
+- Lógica centralizada en un solo lugar
+- Cambios en un lugar afectan todo el sistema
+- Fácil de entender y documentar
+
+---
+
+### 3.3 Patrón Repository (Acceso a Datos)
+
+**¿Por qué usar Repositories? **
+
+Abstrae el acceso a datos para: 
+- Queries complejas reutilizables
+- Optimización de consultas (select_related, prefetch_related)
+- Cambiar BD sin afectar Services
+
+```python
+# apps/cerdas/repositories.py
+from django. db. models import Q, Prefetch, Count, Avg
+from . models import Cerda
+
+class CerdaRepository:
+    """
+    Repository para abstraer acceso a datos de Cerda.
+    """
+    
+    @staticmethod
+    def obtener_por_id(cerda_id):
+        """Obtiene una cerda por ID con datos relacionados."""
+        return Cerda.objects.select_related(
+            'creado_por'
+        ).prefetch_related(
+            'propiedades_animal__dueno',
+            'pariciones__cochinitos'
+        ).get(id=cerda_id)
+    
+    @staticmethod
+    def obtener_activas():
+        """Obtiene todas las cerdas activas."""
+        return Cerda.objects. filter(activo=True)
+    
+    @staticmethod
+    def buscar(termino_busqueda):
+        """
+        Búsqueda por arete, nombre o raza.
+        """
+        return Cerda.objects.filter(
+            Q(arete__icontains=termino_busqueda) |
+            Q(nombre__icontains=termino_busqueda) |
+            Q(raza__icontains=termino_busqueda),
+            activo=True
+        )
+    
+    @staticmethod
+    def obtener_con_estadisticas():
+        """
+        Obtiene cerdas con estadísticas de pariciones.
+        Query optimizado con anotaciones.
+        """
+        from apps.pariciones.models import Paricion
+        
+        return Cerda.objects.filter(
+            activo=True
+        ).annotate(
+            total_lechones=Count('pariciones__lechones_vivos'),
+            promedio_lechones=Avg('pariciones__lechones_vivos')
+        ).select_related(
+            'creado_por'
+        )
+    
+    @staticmethod
+    def obtener_por_estado(estado):
+        """Filtra cerdas por estado."""
+        return Cerda.objects. filter(
+            estado=estado,
+            activo=True
+        ).order_by('-fecha_ultimo_parto')
+    
+    @staticmethod
+    def obtener_proximas_a_parir(dias=7):
+        """
+        Cerdas cuyo parto esperado es en los próximos X días.
+        """
+        from datetime. date import today, timedelta
+        
+        fecha_limite = today() + timedelta(days=dias)
+        
+        return Cerda.objects. filter(
+            estado='gestante',
+            fecha_parto_esperado__lte=fecha_limite,
+            fecha_parto_esperado__gte=today(),
+            activo=True
+        ).order_by('fecha_parto_esperado')
+```
+
+**Uso en Service:**
+
+```python
+# apps/cerdas/services.py
+from . repositories import CerdaRepository
+
+class CerdaService:
+    
+    @staticmethod
+    def obtener_cerdas_activas():
+        # Delegar al Repository
+        return CerdaRepository. obtener_activas()
+    
+    @staticmethod
+    def buscar_cerdas(termino):
+        cerdas = CerdaRepository. buscar(termino)
+        
+        # Aplicar lógica de negocio adicional si es necesario
+        for cerda in cerdas: 
+            cerda.clasificacion = 'alta' if cerda.numero_partos > 5 else 'media'
+        
+        return cerdas
+```
+
+---
+
+## 4. API REST DESIGN
+
+### 4.1 Estructura de URLs
+
+```
+BASE_URL:  https://api.swgp.com/api/v1/
+
+┌─────────────────────────────────────────────────────────────┐
+│                    ENDPOINTS PRINCIPALES                     │
+└─────────────────────────────────────────────────────────────┘
+
+/api/v1/
+├── auth/
+│   ├── login/                    POST   → Iniciar sesión
+│   ├── logout/                   POST   → Cerrar sesión
+│   ├── refresh/                  POST   → Renovar token
+│   └── usuario-actual/           GET    → Info del usuario actual
+│
+├── usuarios/
+│   ├── /                         GET    → Listar usuarios
+│   ├── /                         POST   → Crear usuario
+│   ├── /{id}/                    GET    → Obtener usuario
+│   ├── /{id}/                    PATCH  → Actualizar usuario
+│   └── /{id}/                    DELETE → Eliminar usuario
+│
+├── duenos/
+│   ├── /                         GET    → Listar dueños
+│   ├── /                         POST   → Crear dueño
+│   ├── /{id}/                    GET    → Obtener dueño
+│   ├── /{id}/                    PATCH  → Actualizar dueño
+│   ├── /{id}/animales/           GET    → Animales del dueño
+│   └── /{id}/estadisticas/       GET    → Estadísticas del dueño
+│
+├── cerdas/
+│   ├── /                         GET    → Listar cerdas
+│   ├── /                         POST   → Crear cerda
+│   ├── /{id}/                    GET    → Obtener cerda
+│   ├── /{id}/                    PATCH  → Actualizar cerda
+│   ├── /{id}/                    DELETE → Eliminar cerda
+│   ├── /{id}/registrar-parto/    POST   → Registrar parto
+│   ├── /{id}/historial-partos/   GET    → Historial de partos
+│   ├── /{id}/estadisticas/       GET    → Estadísticas reproductivas
+│   ├── /{id}/peso-historico/     GET    → Historial de peso
+│   ├── /{id}/registrar-peso/     POST   → Registrar peso
+│   ├── /{id}/calendario-sanitario/ GET  → Calendario de vacunas
+│   └── /aptas-reproduccion/      GET    → Cerdas aptas
+│
+├── padrillos/
+│   ├── /                         GET    → Listar padrillos
+│   ├── /                         POST   → Crear padrillo
+│   ├── /{id}/                    GET    → Obtener padrillo
+│   ├── /{id}/                    PATCH  → Actualizar padrillo
+│   ├── /{id}/descendencia/       GET    → Descendencia del padrillo
+│   └── /{id}/estadisticas/       GET    → Estadísticas reproductivas
+│
+├── pariciones/
+│   ├── /                         GET    → Listar pariciones
+│   ├── /                         POST   → Crear parición
+│   ├── /{id}/                    GET    → Obtener parición
+│   ├── /{id}/                    PATCH  → Actualizar parición
+│   ├── /{id}/cochinitos/         GET    → Cochinitos de la parición
+│   └── /estadisticas/            GET    → Estadísticas generales
+│
+├── cochinitos/
+│   ├── /                         GET    → Listar cochinitos
+│   ├── /                         POST   → Crear cochinito
+│   ├── /{id}/                    GET    → Obtener cochinito
+│   ├── /{id}/                    PATCH  → Actualizar cochinito
+│   ├── /{id}/registrar-destete/  POST   → Registrar destete
+│   ├── /{id}/registrar-venta/    POST   → Registrar venta
+│   ├── /{id}/crecimiento/        GET    → Curva de crecimiento
+│   ├── /por-camada/              GET    → Agrupar por camada
+│   ├── /por-mes/                 GET    → Agrupar por mes
+│   └── /estadisticas/            GET    → Estadísticas generales
+│
+├── alimentacion/
+│   ├── tipos-alimento/
+│   │   ├── /                     GET    → Listar tipos
+│   │   ├── /                     POST   → Crear tipo
+│   │   └── /{id}/                PATCH  → Actualizar tipo
+│   │
+│   ├── registros/
+│   │   ├── /                     GET    → Listar registros
+│   │   ├── /                     POST   → Crear registro
+│   │   ├── /por-animal/{tipo}/{id}/ GET → Por animal
+│   │   └── /consumo-periodo/     GET    → Consumo por período
+│   │
+│   └── reportes/
+│       ├── /consumo-total/       GET    → Consumo total
+│       └── /conversion-alimenticia/ GET → Conversión alimenticia
+│
+├── sanidad/
+│   ├── tipos-medicamento/
+│   │   ├── /                     GET    → Listar tipos
+│   │   ├── /                     POST   → Crear tipo
+│   │   └── /{id}/                PATCH  → Actualizar tipo
+│   │
+│   ├── registros/
+│   │   ├── /                     GET    → Listar registros
+│   │   ├── /                     POST   → Crear registro
+│   │   ├── /por-animal/{tipo}/{id}/ GET → Por animal
+│   │   └── /proximas-aplicaciones/ GET  → Próximas vacunas
+│   │
+│   └── reportes/
+│       ├── /vacunas-aplicadas/   GET    → Vacunas del período
+│       └── /calendario/          GET    → Calendario sanitario
+│
+├── calendario/
+│   ├── /                         GET    → Listar eventos
+│   ├── /                         POST   → Crear evento
+│   ├── /{id}/                    PATCH  → Actualizar evento
+│   ├── /{id}/completar/          POST   → Marcar completado
+│   ├── /pendientes/              GET    → Eventos pendientes
+│   ├── /atrasados/               GET    → Eventos atrasados
+│   └── /por-fecha/               GET    → Filtrar por fecha
+│
+└── reportes/
+    ├── /reproductivo/
+    │   ├── /por-cerda/{id}/      GET    → Reporte de cerda
+    │   ├── /indices-paricion/    GET    → Índices de parición
+    │   └── /comparativo-cerdas/  GET    → Comparativo
+    │
+    ├── /crecimiento/
+    │   ├── /por-cochinito/{id}/  GET    → Reporte individual
+    │   ├── /por-camada/{id}/     GET    → Reporte de camada
+    │   └── /ganancia-peso/       GET    → Ganancia promedio
+    │
+    ├── /economico/
+    │   ├── /costos-alimentacion/ GET    → Costos de alimento
+    │   ├── /ventas/              GET    → Reporte de ventas
+    │   └── /por-dueno/{id}/      GET    → Por dueño
+    │
+    └── /sanitario/
+        ├── /vacunas-periodo/     GET    → Vacunas del período
+        └── /tratamientos/        GET    → Tratamientos aplicados
+```
+
+---
+
+### 4.2 Formato de Respuestas JSON
+
+#### **Lista de recursos (Collection)**
+
+```json
+GET /api/v1/cerdas/? page=1&limit=20&estado=activa
+
+{
+  "count": 45,
+  "next": "https://api.swgp.com/api/v1/cerdas/?page=2",
+  "previous": null,
+  "resultados": [
+    {
+      "id": 1,
+      "arete": "C001",
+      "nombre": "Margarita",
+      "fecha_nacimiento": "2022-05-15",
+      "raza": "Yorkshire",
+      "peso_actual": 180.50,
+      "estado": "activa",
+      "numero_partos": 3,
+      "edad_dias": 620,
+      "edad_meses": 20,
+      "puede_reproducir": true,
+      "duenos": [
+        {
+          "id": 1,
+          "nombre": "Juan Pérez",
+          "porcentaje":  100.00
+        }
+      ],
+      "url":  "https://api.swgp.com/api/v1/cerdas/1/"
+    },
+    {
+      "id": 2,
+      "arete": "C002",
+      "nombre": "Rosa",
+      "fecha_nacimiento":  "2021-08-20",
+      "raza": "Landrace",
+      "peso_actual": 195.00,
+      "estado": "gestante",
+      "numero_partos": 5,
+      "edad_dias":  880,
+      "edad_meses": 29,
+      "puede_reproducir": false,
+      "duenos": [
+        {
+          "id":  2,
+          "nombre": "María López",
+          "porcentaje":  50.00
+        },
+        {
+          "id":  3,
+          "nombre":  "Carlos Ruiz",
+          "porcentaje": 50.00
+        }
+      ],
+      "url":  "https://api.swgp.com/api/v1/cerdas/2/"
+    }
+  ]
+}
+```
+
+#### **Recurso individual (Detail)**
+
+```json
+GET /api/v1/cerdas/1/
+
+{
+  "id": 1,
+  "arete": "C001",
+  "codigo_interno": "MAR-2022-001",
+  "nombre": "Margarita",
+  "fecha_nacimiento": "2022-05-15",
+  "raza":  "Yorkshire",
+  "procedencia": "Granja San José",
+  "fecha_adquisicion": "2022-05-15",
+  "peso_adquisicion": 25.00,
+  "peso_actual": 180.50,
+  "estado": "activa",
+  "numero_partos": 3,
+  "fecha_ultimo_parto": "2025-11-20",
+  "fecha_ultima_monta": "2026-01-05",
+  "fecha_parto_esperado": "2026-04-29",
+  "linea_genetica": "PIC 1050",
+  "edad_dias": 620,
+  "edad_meses": 20,
+  "puede_reproducir": true,
+  "duenos": [
+    {
+      "id": 1,
+      "nombre_completo": "Juan Pérez García",
+      "numero_documento": "12345678",
+      "telefono": "+51 987654321",
+      "porcentaje_propiedad": 100.00
+    }
+  ],
+  "estadisticas_reproductivas": {
+    "total_lechones_nacidos": 32,
+    "promedio_lechones_por_parto": 10.67,
+    "tasa_supervivencia":  96.88,
+    "productividad":  "alta"
+  },
+  "observaciones": "Excelente cerda reproductora",
+  "activo": true,
+  "fecha_creacion": "2022-05-15T10:30:00Z",
+  "fecha_modificacion": "2026-01-05T14:22:10Z",
+  "creado_por": {
+    "id": 1,
+    "nombre_usuario": "admin",
+    "nombre_completo": "Administrador Sistema"
+  },
+  "url": "https://api.swgp.com/api/v1/cerdas/1/"
+}
+```
+
+#### **Acción exitosa (Success)**
+
+```json
+POST /api/v1/cerdas/1/registrar-parto/
+Body: {
+  "lechones_vivos": 11,
+  "lechones_muertos": 1,
+  "padrillo_id": 2,
+  "peso_promedio_nacimiento": 1.4
+}
+
+Response 201 CREATED: 
+{
+  "mensaje": "Parto registrado exitosamente",
+  "paricion_id": 12,
+  "cerda_id": 1,
+  "numero_parto": 4,
+  "lechones_creados": 11,
+  "fecha_destete_programada": "2026-02-06",
+  "eventos_creados": [
+    {
+      "tipo": "destete",
+      "fecha": "2026-02-06"
+    }
+  ]
+}
+```
+
+#### **Error de validación (Validation Error)**
+
+```json
+POST /api/v1/cerdas/
+Body: {
+  "arete": "C001",  // Ya existe
+  "peso_actual": -5  // Inválido
+}
+
+Response 400 BAD REQUEST:
+{
+  "errores": {
+    "arete": [
+      "Ya existe una cerda con este arete"
+    ],
+    "peso_actual": [
+      "El peso debe ser mayor a 0"
+    ]
+  },
+  "mensaje": "Datos de entrada inválidos"
+}
+```
+
+#### **Error de negocio (Business Logic Error)**
+
+```json
+POST /api/v1/cerdas/5/registrar-parto/
+
+Response 400 BAD REQUEST: 
+{
+  "error": "logica_negocio",
+  "mensaje": "La cerda no puede parir en estado 'vendida'",
+  "codigo":  "CERDA_ESTADO_INVALIDO",
+  "detalles": {
+    "cerda_id": 5,
+    "estado_actual": "vendida",
+    "estados_validos": ["gestante", "activa"]
+  }
+}
+```
+
+#### **Error de autenticación**
+
+```json
+GET /api/v1/cerdas/
+Header: Authorization: Bearer <token_invalido>
+
+Response 401 UNAUTHORIZED:
+{
+  "detalle": "Token de autenticación inválido o expirado",
+  "codigo": "TOKEN_INVALIDO"
+}
+```
+
+#### **Error de permisos**
+
+```json
+DELETE /api/v1/cerdas/1/
+User: operador (no tiene permisos para eliminar)
+
+Response 403 FORBIDDEN:
+{
+  "detalle": "No tiene permisos para realizar esta acción",
+  "permisos_requeridos": ["admin"]
+}
+```
+
+---
+
+### 4.3 Parámetros de Query (Filtros)
+
+```
+GET /api/v1/cerdas/?parametros
+
+Parámetros disponibles:
+├── page=1                     → Página actual
+├── limit=20                   → Resultados por página
+├── estado=activa              → Filtrar por estado
+├── raza=Yorkshire             → Filtrar por raza
+├── buscar=mar                 → Búsqueda en arete/nombre
+├── edad_min_dias=200          → Edad mínima en días
+├── numero_partos_min=3        → Mínimo de partos
+├── ordenar=-fecha_creacion    → Ordenar (- = descendente)
+├── dueno_id=5                 → Filtrar por dueño
+└── fecha_desde=2025-01-01     → Rango de fechas
+```
+
+**Ejemplo completo:**
+
+```
+GET /api/v1/cerdas/?estado=activa&raza=Yorkshire&numero_partos_min=2&ordenar=-numero_partos&page=1&limit=10
+```
+
+---
+
+## 5. ESTRUCTURA DE CARPETAS
+
+### 5.1 Backend (Django)
+
+```
+swgp-backend/
+├── manage.py
+├── requirements/
+│   ├── base. txt              # Dependencias base
+│   ├── dev. txt               # Desarrollo
+│   └── prod.txt              # Producción
+│
+├── swgp/                     # Proyecto principal
+│   ├── __init__.py
+│   ├── settings/
+│   │   ├── __init__.py
+│   │   ├── base.py           # Configuración base
+│   │   ├── dev.py            # Desarrollo
+│   │   └── prod.py           # Producción
+│   ├── urls.py               # URLs principales
+│   ├── wsgi.py
+│   └── asgi.py
+│
+├── apps/                     # Módulos de la aplicación
+│   │
+│   ├── usuarios/             # APP:  Usuarios
+│   │   ├── __init__.py
+│   │   ├── models. py         # Modelo Usuario
+│   │   ├── serializers.py    # Serializers
+│   │   ├── views.py          # ViewSets
+│   │   ├── urls.py           # URLs del módulo
+│   │   ├── services.py       # Lógica de negocio
+│   │   ├── repositories.py   # Acceso a datos
+│   │   ├── permissions.py    # Permisos personalizados
+│   │   ├── admin.py          # Django Admin
+│   │   ├── apps.py
+│   │   └── tests/
+│   │       ├── __init__.py
+│   │       ├── test_models.py
+│   │       ├── test_serializers.py
+│   │       ├── test_views.py
+│   │       └── test_services. py
+│   │
+│   ├── duenos/               # APP: Dueños
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls. py
+│   │   ├── services.py
+│   │   ├── repositories.py
+│   │   └── tests/
+│   │
+│   ├── cerdas/               # APP: Cerdas
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   │   ├── CerdaSerializer
+│   │   │   ├── CerdaDetalleSerializer
+│   │   │   └── CerdaEstadisticasSerializer
+│   │   ├── views.py
+│   │   │   └── CerdaViewSet
+│   │   ├── urls. py
+│   │   ├── services.py
+│   │   │   ├── obtener_cerdas_activas()
+│   │   │   ├── registrar_parto()
+│   │   │   └── calcular_estadisticas()
+│   │   ├── repositories. py
+│   │   │   ├── obtener_por_id()
+│   │   │   ├── obtener_con_estadisticas()
+│   │   │   └── buscar()
+│   │   ├── filters.py        # Filtros personalizados
+│   │   ├── admin.py
+│   │   └── tests/
+│   │
+│   ├── padrillos/            # APP: Padrillos
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views. py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── repositories.py
+│   │   └── tests/
+│   │
+│   ├── pariciones/           # APP: Pariciones
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── repositories.py
+│   │   ├── signals.py        # Signals de Django
+│   │   └── tests/
+│   │
+│   ├── cochinitos/           # APP:  Cochinitos
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── repositories.py
+│   │   └── tests/
+│   │
+│   ├── alimentacion/         # APP: Alimentación
+│   │   ├── models.py
+│   │   │   ├── TipoAlimento
+│   │   │   └── RegistroAlimentacion
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── repositories. py
+│   │   └── tests/
+│   │
+│   ├── sanidad/              # APP: Sanidad
+│   │   ├── models. py
+│   │   │   ├── TipoMedicamento
+│   │   │   └── RegistroSanitario
+│   │   ├── serializers.py
+│   │   ├── views. py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── repositories.py
+│   │   └── tests/
+│   │
+│   ├── calendario/           # APP: Calendario
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views. py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── repositories.py
+│   │   ├── tasks.py          # Tareas Celery (opcional)
+│   │   └── tests/
+│   │
+│   ├── reportes/             # APP: Reportes
+│   │   ├── views.py
+│   │   │   ├── ReporteReproductivoView
+│   │   │   ├── ReporteCrecimientoView
+│   │   │   └── ReporteEconomicoView
+│   │   ├── urls.py
+│   │   ├── services. py
+│   │   │   ├── generar_reporte_reproductivo()
+│   │   │   ├── generar_reporte_crecimiento()
+│   │   │   └── exportar_pdf()
+│   │   ├── serializers.py
+│   │   └── tests/
+│   │
+│   └── core/                 # APP: Core (utilidades)
+│       ├── models.py         # BaseModel abstracto
+│       ├── serializers.py    # BaseSerializer
+│       ├── views.py          # BaseViewSet
+│       ├── permissions.py    # Permisos globales
+│       ├── exceptions.py     # Excepciones personalizadas
+│       ├── pagination.py     # Paginación personalizada
+│       ├── utils.py          # Utilidades generales
+│       └── middleware.py     # Middleware personalizado
+│
+├── media/                    # Archivos subidos
+│   └── uploads/
+│
+├── static/                   # Archivos estáticos
+│   ├── admin/
+│   └── api-docs/
+│
+├── templates/                # Templates (si se usan)
+│   └── emails/
+│
+├── logs/                     # Logs de la aplicación
+│   ├── debug.log
+│   ├── error.log
+│   └── audit.log
+│
+├── scripts/                  # Scripts de utilidad
+│   ├── backup.sh
+│   ├── restore.sh
+│   └── seed_data.py          # Datos de prueba
+│
+├── docs/                     # Documentación
+│   ├── arquitectura.md
+│   ├── api. md
+│   └── diagramas/
+│
+├── . env. example              # Ejemplo de variables de entorno
+├── .gitignore
+├── pytest.ini                # Configuración pytest
+├── . flake8                   # Configuración flake8
+├── . pre-commit-config.yaml   # Pre-commit hooks
+└── README.md
+```
+
+---
+
+### 5.2 Frontend (React)
+
+```
+swgp-frontend/
+├── public/
+│   ├── index.html
+│   ├── favicon. ico
+│   └── assets/
+│       └── images/
+│
+├── src/
+│   ├── main. jsx              # Punto de entrada
+│   ├── App.jsx               # Componente principal
+│   │
+│   ├── config/               # Configuración
+│   │   ├── api.js            # Config de Axios
+│   │   ├── constants.js      # Constantes globales
+│   │   └── routes.js         # Rutas de la app
+│   │
+│   ├── api/                  # Servicios de API
+│   │   ├── axios.js          # Instancia de Axios
+│   │   ├── authApi.js        # API de autenticación
+│   │   ├── cerdasApi.js      # API de cerdas
+│   │   ├── padrillosApi.js
+│   │   ├── cochinitosApi.js
+│   │   ├── paricionesApi.js
+│   │   ├── alimentacionApi.js
+│   │   ├── sanidadApi.js
+│   │   └── reportesApi.js
+│   │
+│   ├── store/                # Estado global (Zustand)
+│   │   ├── authStore.js      # Estado de autenticación
+│   │   ├── cerdasStore.js    # Estado de cerdas
+│   │   └── uiStore.js        # Estado de UI
+│   │
+│   ├── hooks/                # Custom Hooks
+│   │   ├── useAuth.js
+│   │   ├── useCerdas.js
+│   │   ├── usePagination.js
+│   │   └── useDebounce.js
+│   │
+│   ├── components/           # Componentes reutilizables
+│   │   ├── common/           # Componentes comunes
+│   │   │   ├── Button.jsx
+│   │   │   ├── Input.jsx
+│   │   │   ��── Select.jsx
+│   │   │   ├── Modal.jsx
+│   │   │   ├── Table.jsx
+│   │   │   ├── Card.jsx
+│   │   │   ├── Loading.jsx
+│   │   │   └── Alert.jsx
+│   │   │
+│   │   ├── layout/           # Layout components
+│   │   │   ├── Header.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   ├── Footer.jsx
+│   │   │   └── MainLayout.jsx
+│   │   │
+│   │   ├── cerdas/           # Componentes de Cerdas
+│   │   │   ├── CerdaCard.jsx
+│   │   │   ├── CerdaForm.jsx
+│   │   │   ├── CerdaDetail.jsx
+│   │   │   ├── CerdaFilter.jsx
+│   │   │   └── RegistrarPartoModal.jsx
+│   │   │
+│   │   ├── cochinitos/       # Componentes de Cochinitos
+│   │   │   ├── CochinitoCard.jsx
+│   │   │   ├── CochinitoForm.jsx
+│   │   │   ├── GraficoCrecimiento.jsx
+│   │   │   └── CamadaGroup.jsx
+│   │   │
+│   │   ├── calendario/       # Componentes de Calendario
+│   │   │   ├── CalendarioView.jsx
+│   │   │   ├── EventoCard.jsx
+│   │   │   └── CrearEventoModal.jsx
+│   │   │
+│   │   └── charts/           # Gráficos
+│   │       ├── LineChart.jsx
+│   │       ├── BarChart.jsx
+│   │       └── PieChart.jsx
+│   │
+│   ├── pages/                # Páginas/Vistas
+│   │   ├── auth/
+│   │   │   ├── LoginPage.jsx
+│   │   │   └── RegisterPage.jsx
+│   │   │
+│   │   ├── dashboard/
+│   │   │   └── DashboardPage.jsx
+│   │   │
+│   │   ├── cerdas/
+│   │   │   ├── CerdasListPage.jsx
+│   │   │   ├── CerdaDetailPage.jsx
+│   │   │   └── CerdaCreatePage.jsx
+│   │   │
+│   │   ├── padrillos/
+│   │   │   ├── PadrillosListPage.jsx
+│   │   │   └── PadrilloDetailPage.jsx
+│   │   │
+│   │   ├── cochinitos/
+│   │   │   ├── CochinitosListPage.jsx
+│   │   │   ├── CochinitoDetailPage.jsx
+│   │   │   └── CamadasPage.jsx
+│   │   │
+│   │   ├── alimentacion/
+│   │   │   ├── AlimentacionPage.jsx
+│   │   │   └── RegistroAlimentacionPage.jsx
+│   │   │
+│   │   ├── sanidad/
+│   │   │   ├── SanidadPage.jsx
+│   │   │   └── CalendarioVacunasPage.jsx
+│   
